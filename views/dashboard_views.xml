@@ -1,0 +1,245 @@
+<odoo>
+    <data>
+
+        <!-- Action (chỉ 2 nhóm Dashboard mới truy cập được) -->
+        <record id="action_dsscustomers_dashboard" model="ir.actions.act_window">
+            <field name="name">DSS Dashboard</field>
+            <field name="res_model">dsscustomers.dashboard</field>
+            <field name="view_mode">form</field>
+            <field name="target">current</field>
+            <field name="context">{'default_name': 'Dashboard'}</field>
+            <field name="groups_id" eval="[(6, 0, [
+                ref('dsscustomers_dashboard.group_dss_dashboard_user'),
+                ref('dsscustomers_dashboard.group_dss_dashboard_manager')
+            ])]"/>
+        </record>
+
+        <!-- Menu (chỉ 2 nhóm Dashboard thấy) -->
+        <menuitem id="menu_dsscustomers_dashboard_root"
+                  name="Dashboard"
+                  parent="dsscustomers.menu_dsscustomers_root"
+                  sequence="50"
+                  action="action_dsscustomers_dashboard"
+                  groups="dsscustomers_dashboard.group_dss_dashboard_user,dsscustomers_dashboard.group_dss_dashboard_manager"/>
+
+        <!-- Form View -->
+        <record id="view_dsscustomers_dashboard_form" model="ir.ui.view">
+            <field name="name">dsscustomers.dashboard.form</field>
+            <field name="model">dsscustomers.dashboard</field>
+            <field name="arch" type="xml">
+                <form create="false" edit="true">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1><field name="name" readonly="1"/></h1>
+                        </div>
+
+                        <group string="BỘ LỌC" class="o_group o_dashboard_filters">
+                            <group>
+                                <!-- KHÔNG required để có thể xem toàn bộ lịch sử -->
+                                <field name="date_from"/>
+                                <field name="date_to"/>
+                                <field name="team_id" options="{'no_create': True}"/>
+                                <field name="visa"/>
+                            </group>
+                            <group>
+                                <field name="sale_user_id" options="{'no_create': True}"/>
+                                <field name="cs_user_id" options="{'no_create': True}"/>
+                                <field name="pro_user_id" options="{'no_create': True}"/>
+                                <field name="quocgiabook"/>
+                                <field name="currency_id" options="{'no_create': True}"/>
+                            </group>
+                        </group>
+
+                        <group string="SALE KPI" class="o_group o_dashboard_kpis">
+                            <div class="oe_button_box" name="button_box">
+                                <button name="action_open_new_customers" type="object" class="oe_stat_button" icon="fa-user-plus">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="new_customers" class="oe_inline"/></span>
+                                        <span class="o_stat_text">KH mới</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_potential" type="object" class="oe_stat_button" icon="fa-bullseye">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="potential_customers" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Tiềm năng</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_signed" type="object" class="oe_stat_button" icon="fa-file-signature">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="signed_customers" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Ký HĐ</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_signed" type="object" class="oe_stat_button" icon="fa-percentage">
+                                    <div class="o_stat_info">
+                                        <!-- bỏ widget float_time để hiển thị số thập phân chuẩn -->
+                                        <span class="o_stat_value"><field name="conversion_rate" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Tỷ lệ ký HĐ (%)</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_signed" type="object" class="oe_stat_button" icon="fa-money-bill">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="revenue_expected" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Giá trị HĐ (ký)</span>
+                                    </div>
+                                </button>
+                                <!-- Giữ nguyên behavior nút "Đã thu" mở danh sách (theo Stage 1) như hiện tại -->
+                                <button name="action_open_stage1" type="object" class="oe_stat_button" icon="fa-list-ol">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="revenue_received" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Đã thu</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </group>
+
+                        <group string="KẾ TOÁN" class="o_group o_dashboard_kpis">
+                            <div class="oe_button_box" name="button_box">
+                                <button name="action_open_paid_full" type="object" class="oe_stat_button" icon="fa-check-circle">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="paid_full_customers" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Đã thanh toán đủ</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_debt" type="object" class="oe_stat_button" icon="fa-exclamation-triangle">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="debt_customers" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Còn nợ</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_stage1" type="object" class="oe_stat_button" icon="fa-list-ol">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="stage1_count" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Thanh toán Đợt 1</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_stage2" type="object" class="oe_stat_button" icon="fa-list-ol">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="stage2_count" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Thanh toán Đợt 2</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </group>
+
+                        <group string="CS" class="o_group o_dashboard_kpis">
+                            <div class="oe_button_box" name="button_box">
+                                <button name="action_open_cs_active" type="object" class="oe_stat_button" icon="fa-user-clock">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="cs_active" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Active</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_cs_granted" type="object" class="oe_stat_button" icon="fa-check">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="cs_granted" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Granted</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_cs_thanhly" type="object" class="oe_stat_button" icon="fa-folder-minus">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="cs_thanhly" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Thanh lý</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_cs_dangthanhly" type="object" class="oe_stat_button" icon="fa-hourglass-half">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="cs_dangthanhly" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Đang TL</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_cs_tamhoan" type="object" class="oe_stat_button" icon="fa-pause-circle">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="cs_tamhoan" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Tạm hoãn</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </group>
+
+                        <group string="PROCESSING" class="o_group o_dashboard_kpis">
+                            <div class="oe_button_box" name="button_box">
+                                <button name="action_open_study_processing" type="object" class="oe_stat_button" icon="fa-university">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="study_inprogress" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Du học - xử lý</span>
+                                    </div>
+                                </button>
+
+                                <button name="action_open_study_result" type="object" class="oe_stat_button" icon="fa-check-double"
+                                        context="{'result_filter': 'grant'}">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="study_granted" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Du học - Granted</span>
+                                    </div>
+                                </button>
+
+                                <button name="action_open_study_result" type="object" class="oe_stat_button" icon="fa-times-circle"
+                                        context="{'result_filter': 'refuse'}">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="study_refused" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Du học - Refused</span>
+                                    </div>
+                                </button>
+
+                                <button name="action_open_work_processing" type="object" class="oe_stat_button" icon="fa-briefcase">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="work_inprogress" class="oe_inline"/></span>
+                                        <span class="o_stat_text">XKLĐ - xử lý</span>
+                                    </div>
+                                </button>
+
+                                <button name="action_open_work_result" type="object" class="oe_stat_button" icon="fa-check"
+                                        context="{'result_filter': 'granted'}">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="work_granted" class="oe_inline"/></span>
+                                        <span class="o_stat_text">XKLĐ - Granted</span>
+                                    </div>
+                                </button>
+
+                                <button name="action_open_work_result" type="object" class="oe_stat_button" icon="fa-times"
+                                        context="{'result_filter': 'refused'}">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="work_refused" class="oe_inline"/></span>
+                                        <span class="o_stat_text">XKLĐ - Refused</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </group>
+
+                        <group string="ĐÀO TẠO" class="o_group o_dashboard_kpis">
+                            <div class="oe_button_box" name="button_box">
+                                <button name="action_open_english_completed" type="object" class="oe_stat_button" icon="fa-language">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="english_completed" class="oe_inline"/></span>
+                                        <span class="o_stat_text">TA - Hoàn thành</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_english_inprogress" type="object" class="oe_stat_button" icon="fa-comments">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="english_inprogress" class="oe_inline"/></span>
+                                        <span class="o_stat_text">TA - Đang học</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_worktrain_completed" type="object" class="oe_stat_button" icon="fa-tools">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="worktrain_completed" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Nghề - Hoàn thành</span>
+                                    </div>
+                                </button>
+                                <button name="action_open_worktrain_inprogress" type="object" class="oe_stat_button" icon="fa-hammer">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_value"><field name="worktrain_inprogress" class="oe_inline"/></span>
+                                        <span class="o_stat_text">Nghề - Đang học</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </group>
+
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>

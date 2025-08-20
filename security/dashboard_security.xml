@@ -1,0 +1,22 @@
+<odoo>
+  <data>
+    <record id="module_category_dsscustomers_dashboard" model="ir.module.category">
+      <field name="name">DSS Customers Dashboard</field>
+      <field name="description">Access to DSS Dashboard</field>
+      <field name="sequence">9</field>
+    </record>
+
+    <record id="group_dss_dashboard_user" model="res.groups">
+      <field name="name">Dashboard/User</field>
+      <field name="category_id" ref="module_category_dsscustomers_dashboard"/>
+      <!-- Kế thừa quyền cơ bản từ nhóm User của DSS (tùy chọn) -->
+      <field name="implied_ids" eval="[(4, ref('dsscustomers.group_dsscustomers_user'))]"/>
+    </record>
+
+    <record id="group_dss_dashboard_manager" model="res.groups">
+      <field name="name">Dashboard/Manager</field>
+      <field name="category_id" ref="module_category_dsscustomers_dashboard"/>
+      <field name="implied_ids" eval="[(4, ref('dsscustomers_dashboard.group_dss_dashboard_user')), (4, ref('dsscustomers.group_dsscustomers_manager'))]"/>
+    </record>
+  </data>
+</odoo>

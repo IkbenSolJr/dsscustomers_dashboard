@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dss_dashboard_user,dsscustomers.dashboard.user,model_dsscustomers_dashboard,dsscustomers_dashboard.group_dss_dashboard_user,1,1,1,0
+access_dss_dashboard_manager,dsscustomers.dashboard.manager,model_dsscustomers_dashboard,dsscustomers_dashboard.group_dss_dashboard_manager,1,1,1,0
